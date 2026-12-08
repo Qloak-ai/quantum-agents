@@ -45,7 +45,8 @@ WOTS+ one-time keys over keccak256: **quantum-resistant** on the assumption that
 
 Node 20.19 or later. The package is not on npm yet; it installs from GitHub and builds itself. It is packaged for
 npm (`@qloak/quantum-agents`) and for the official MCP Registry (`server.json`, name
-`io.github.Qloak-ai/quantum-agents`); publishing both is a separate step for the maintainers.
+`io.github.Qloak-ai/quantum-agents`); publishing both is a separate step for the maintainers, and
+`scripts/prepublish-check.mjs` refuses it until Quantum Kit is on npm too.
 
 ```sh
 npx -y github:Qloak-ai/quantum-agents --version
