@@ -1,14 +1,22 @@
-# Qloak Quantum Agents
+<p align="center"><img src=".github/preview.png" alt="quantum-agents" width="100%"></p>
 
-An [MCP](https://modelcontextprotocol.io) server and an agent skill that let AI agents check the quantum exposure of
-crypto addresses and work with Qloak Vaults, built on the open-source
-[Qloak Quantum Kit](https://github.com/Qloak-ai/quantum-kit).
+# quantum-agents
 
-> **Beta, not audited.** This server is new, and the Qloak Vault contracts it works with are beta and have not been
-> audited. Keep small amounts in a Qloak Vault. Signing is off by default; read [SECURITY.md](SECURITY.md) before you
-> turn it on.
+An [MCP](https://modelcontextprotocol.io) server plus an agent skill, so AI agents can check whether crypto addresses
+have exposed their public keys and can prepare (and, if you allow it, sign) Qloak Vault actions. It is built on
+[quantum-kit](https://github.com/Qloak-ai/quantum-kit).
 
-## What it does
+[qloak-ai.xyz](https://qloak-ai.xyz) · [X](https://x.com/qloakai) · [All repos](https://github.com/Qloak-ai)
+
+- Read-only by default: ten tools that scan, explain and plan, and never submit anything to a chain.
+- Covers EVM chains, Solana, Bitcoin and Starknet, through public endpoints you can replace.
+- Signing is a separate, opt-in tool with a write-ahead leaf ledger and a value cap.
+- Ships a skill that tells the agent how to talk about quantum risk without overstating it.
+
+> **Beta, not audited.** The server is new and the Qloak Vault contracts it works with are beta and unaudited. Keep
+> small amounts in a vault. Signing stays off unless the operator turns it on; read [SECURITY.md](SECURITY.md) first.
+
+## What it does (the tools)
 
 | Tool | What it does | Network | Secret |
 |---|---|---|---|
@@ -26,22 +34,7 @@ crypto addresses and work with Qloak Vaults, built on the open-source
 Every tool takes strict arguments (unknown fields are refused) and returns JSON. Amounts are decimal strings in base
 units (wei, lamports, satoshis) alongside formatted values. Nothing is ever submitted to a chain by this server.
 
-## Quantum risk, honestly
-
-Most wallets are protected by an elliptic-curve key. A large, error-corrected quantum computer running Shor's
-algorithm could compute such a private key from its **public key**. No machine today comes close, and nobody knows
-when, or whether, one will exist. What can be checked now is which public keys are already visible:
-
-- An EVM address shows its key the first time it signs a transaction (or an EIP-7702 authorization), and then on every
-  EVM chain, because one key signs on all of them.
-- A Solana address is its public key.
-- Bitcoin Taproot and pay-to-public-key outputs show the key at once; key-hash types show it at the first spend.
-
-Anything public can be recorded now and attacked later ("harvest now, decrypt later"). A Qloak Vault signs with
-WOTS+ one-time keys over keccak256: **quantum-resistant** on the assumption that the hash stays sound, not
-"quantum-proof", and still running on chains whose validators and gas payers use elliptic-curve keys.
-
-## Install
+## Quick start
 
 Node 20.19 or later. The package is not on npm yet; it installs from GitHub and builds itself. It is packaged for
 npm (`@qloak/quantum-agents`) and for the official MCP Registry (`server.json`, name
@@ -150,6 +143,21 @@ Action types: `send_native {to, value}`, `send_token {token, to, amount}`, `cont
 A minimal client script: [examples/check-address.mjs](examples/check-address.mjs)
 (`npm run build && node examples/check-address.mjs <address> [chain,...]`).
 
+## How to read the answers: quantum risk
+
+Most wallets are protected by an elliptic-curve key. A large, error-corrected quantum computer running Shor's
+algorithm could compute such a private key from its **public key**. No machine today comes close, and nobody knows
+when, or whether, one will exist. What can be checked now is which public keys are already visible:
+
+- An EVM address shows its key the first time it signs a transaction (or an EIP-7702 authorization), and then on every
+  EVM chain, because one key signs on all of them.
+- A Solana address is its public key.
+- Bitcoin Taproot and pay-to-public-key outputs show the key at once; key-hash types show it at the first spend.
+
+Anything public can be recorded now and attacked later ("harvest now, decrypt later"). A Qloak Vault signs with
+WOTS+ one-time keys over keccak256: **quantum-resistant** on the assumption that the hash stays sound, not
+"quantum-proof", and still running on chains whose validators and gas payers use elliptic-curve keys.
+
 ## Signing (opt-in)
 
 `sign_vault_action` exists only when the operator sets `QUANTUM_AGENTS_SEED_FILE`. It takes the same arguments as
@@ -170,6 +178,13 @@ found next to it. Without a tree cache the first signature grows the tree (about
 Turning signing on means an AI agent can spend from that vault within the limits above. Read
 [SECURITY.md](SECURITY.md) first.
 
+## Status and limits
+
+- Beta and not audited, like the Qloak Vault and the Starknet Qloak account it talks to.
+- Not on npm or the MCP Registry yet; it installs from GitHub.
+- EVM balances are native coins only; tokens are not counted and nothing is priced.
+- Scanned addresses go to the RPC and API providers in use; set your own endpoints if that matters.
+
 ## Development
 
 ```sh
@@ -182,4 +197,4 @@ The CI workflow is kept at [ci/github-actions.yml](ci/github-actions.yml); copy 
 
 ## License
 
-[MIT](LICENSE). Made by [Qloak](https://qloak-ai.xyz).
+[MIT](LICENSE). Copyright (c) 2026 Qloak.
